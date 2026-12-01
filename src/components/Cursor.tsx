@@ -32,7 +32,7 @@ export default function Cursor() {
         if (text) label.current!.textContent = text;
         gsap.to(el.firstElementChild, {
           scale: text ? 1 : 0.28,
-          backgroundColor: text ? "rgba(255,255,255,1)" : "rgba(255,255,255,0)",
+          backgroundColor: text ? "rgba(243,239,231,1)" : "rgba(243,239,231,0)",
           duration: 0.45,
           ease: "power3.out",
           overwrite: true,
@@ -54,8 +54,8 @@ export default function Cursor() {
 
   return (
     <div ref={root} aria-hidden="true" className="pointer-events-none invisible fixed left-0 top-0 z-[90] opacity-0">
-      <div className="-ml-11 -mt-11 grid size-22 place-items-center rounded-full border-2 border-bronze" style={{ transform: "scale(0.28)" }}>
-        <span ref={label} className="text-sm font-semibold text-ink opacity-0" />
+      <div className="-ml-11 -mt-11 grid size-22 place-items-center rounded-full border-2 border-champagne" style={{ transform: "scale(0.28)" }}>
+        <span ref={label} className="text-[0.95rem] font-semibold text-night opacity-0" />
       </div>
     </div>
   );

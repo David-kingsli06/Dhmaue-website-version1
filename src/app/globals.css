@@ -1,60 +1,72 @@
 @import "tailwindcss";
 @import "lenis/dist/lenis.css";
 
+@custom-variant stage (@media (((min-width: 1340px) and (min-height: 620px)) or ((min-width: 1100px) and (min-height: 720px))) and (prefers-reduced-motion: no-preference));
+
 @theme inline {
-  --font-sans: var(--font-red-hat), sans-serif;
-  --color-mist: #f3f4f4;
-  --color-ink: #17130f;
-  --color-bronze: #876244;
-  --color-sand: #d9bfa6;
-  --color-ash: #5f5852;
-  --color-smoke: #b3aaa2;
+  --font-sans: var(--font-red-hat-text), sans-serif;
+  --font-display: var(--font-red-hat), sans-serif;
+  --color-abyss: #04060e;
+  --color-night: #070b18;
+  --color-raised: #0d1322;
+  --color-ivory: #f3efe7;
+  --color-haze: #b4bdd3;
+  --color-champagne: #d9bfa6;
   --ease-lux: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-:root { --gutter: clamp(20px, 4vw, 64px); --lux: cubic-bezier(0.23, 1, 0.32, 1); }
-html { scrollbar-color: #876244 #f3f4f4; scrollbar-width: thin; }
+:root { --gutter: clamp(20px, 4vw, 64px); --lux: cubic-bezier(0.23, 1, 0.32, 1); color-scheme: dark; }
+html { background: #070b18; scrollbar-color: #6b6257 #070b18; scrollbar-width: thin; }
 body {
-  background: #f3f4f4;
-  color: #17130f;
-  font-family: var(--font-red-hat), sans-serif;
+  background: #070b18;
+  color: #f3efe7;
+  font-family: var(--font-red-hat-text), sans-serif;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
-::selection { background: #876244; color: #fff; }
-:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+::selection { background: #d9bfa6; color: #070b18; }
+:focus-visible { outline: 2px solid #d9bfa6; outline-offset: 4px; }
 
 @layer components {
-  h1, h2, h3 { text-wrap: balance; }
+  h1, h2, h3 { font-family: var(--font-red-hat), sans-serif; text-wrap: balance; }
   p { text-wrap: pretty; }
   .wrap { padding-inline: var(--gutter); }
-  .h-xl { font-size: clamp(2.6rem, 6.2vw, 6rem); line-height: 1; letter-spacing: -0.035em; font-weight: 500; }
-  .h-lg { font-size: clamp(2.1rem, 4.4vw, 4.25rem); line-height: 1.06; letter-spacing: -0.03em; font-weight: 400; }
-  .body { font-size: clamp(1rem, 1.15vw, 1.15rem); line-height: 1.6; }
+  /* Light type on dark: looser tracking and leading than on paper */
+  .h-xl { font-size: clamp(2.6rem, 6.2vw, 6rem); line-height: 1.03; letter-spacing: -0.026em; font-weight: 500; }
+  .h-lg { font-size: clamp(2.1rem, 4.2vw, 4rem); line-height: 1.12; letter-spacing: -0.018em; font-weight: 400; }
+  .h-md { font-size: clamp(1.5rem, 2vw, 1.9rem); line-height: 1.25; letter-spacing: -0.008em; font-weight: 500; }
+  .body { font-size: clamp(1.0625rem, 1.2vw, 1.1875rem); line-height: 1.7; letter-spacing: 0.003em; }
+  .meta { font-size: 1rem; line-height: 1.6; letter-spacing: 0.006em; }
   .btn {
     display: inline-flex; align-items: center; gap: 0.75rem; min-height: 48px; padding: 0 1.5rem;
-    border-radius: 999px; font-weight: 600; font-size: 0.95rem; white-space: nowrap;
-    background: #17130f; color: #fff;
+    border-radius: 999px; font-weight: 600; font-size: 1rem; white-space: nowrap;
+    background: #f3efe7; color: #070b18;
     transition: transform 160ms var(--lux), background-color 250ms ease;
   }
-  .btn-light { background: #fff; color: #17130f; }
   .btn svg { transition: transform 300ms var(--lux); }
   .btn:active { transform: scale(0.97); }
   /* .link rests underlined, .quiet draws its underline on hover */
-  .link, .quiet { background: linear-gradient(currentColor, currentColor) left bottom / 100% 1px no-repeat; padding-block: 4px; transition: background-size 450ms var(--lux); }
+  .link, .quiet { background: linear-gradient(currentColor, currentColor) left bottom / 100% 1px no-repeat; padding-block: 4px; transition: background-size 450ms var(--lux), color 250ms ease; }
   .quiet { background-size: 0% 1px; }
-  .zoom img { transition: scale 1.2s var(--lux); }
-  .skip { position: fixed; left: 16px; top: -80px; z-index: 100; background: #17130f; color: #fff; padding: 12px 18px; }
+  /* Daylight renders are dimmed to sit in the night page */
+  .dim img { filter: brightness(0.84); }
+  .zoom img { filter: brightness(0.84); transition: scale 1.2s var(--lux), filter 700ms ease; }
+  .skip { position: fixed; left: 16px; top: -80px; z-index: 100; background: #f3efe7; color: #070b18; padding: 12px 18px; }
   .skip:focus { top: 16px; }
+  @media (hover: none) { .zoom img { filter: brightness(0.94); } }
   @media (hover: hover) and (pointer: fine) {
-    .btn:hover { background: #876244; }
-    .btn-light:hover { background: #d9bfa6; }
+    .btn:hover { background: #d9bfa6; }
     .btn:hover svg { transform: translateX(4px); }
     .link:hover { background-size: 0% 1px; }
     .quiet:hover { background-size: 100% 1px; }
-    .zoom:hover img { scale: 1.03; }
+    .zoom:hover img { scale: 1.03; filter: brightness(1); }
   }
 }
+
+/* Veil that lets the page's night rise softly over the end of the cloud scene */
+.veil { background: linear-gradient(to bottom, transparent, rgb(7 11 24 / 0.55) 24svh, #070b18 72svh); }
+@media (prefers-reduced-motion: reduce) { .veil { background: none; } }
 
 /* Hero: the villa is drawn twice in the same box; the second copy is masked by the wordmark. */
 .hero { --vw: max(76vw, min(125svh, 190vw)); --vh: calc(var(--vw) * 0.7915); --mark: min(62vw, 104svh); --lift: 30; }
@@ -65,6 +77,7 @@ body {
   -webkit-mask: url(/wordmark.svg) center / var(--mark) auto no-repeat;
   mask: url(/wordmark.svg) center / var(--mark) auto no-repeat;
 }
+.villa-light { background: linear-gradient(to bottom, rgb(255 238 218 / 0.22) 35%, rgb(255 244 232 / 0.8) 62%); }
 .mark-outline { position: absolute; inset: 0; margin: auto; width: var(--mark); height: auto; overflow: visible; }
 .mark-outline path { fill: none; stroke: #fff; stroke-width: 1.6; stroke-dasharray: 1 2; stroke-dashoffset: 1.01; }
 .cloud { position: absolute; width: max(112vw, 130svh); max-width: none; left: 50%; translate: -50% 0; }
@@ -73,14 +86,32 @@ body {
 /* Parallelograms follow the diagonal of the facade lattice. */
 .slant { clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%); }
 
-.row-photo { opacity: 0; transition: opacity 500ms var(--lux); }
-.row-photo img { scale: 1.06; transition: scale 1.4s var(--lux); }
-.row-arrow { opacity: 0; transform: translateX(-24px); transition: opacity 300ms ease, transform 500ms var(--lux); }
-.row-line { background: linear-gradient(currentColor, currentColor) left bottom / 0% 2px no-repeat; transition: background-size 600ms var(--lux); }
-.row[data-on="true"] .row-photo { opacity: 1; }
-.row[data-on="true"] .row-photo img { scale: 1; }
-.row[data-on="true"] .row-arrow { opacity: 1; transform: none; }
-.row[data-on="true"] .row-line { background-size: 100% 2px; }
+/* Services. Default: separate photo panels. "stage": pinned list beside one large changing photo. */
+.panel {
+  position: relative; display: grid; overflow: hidden; background: #121725;
+  border: 1px solid rgb(217 191 166 / 0.28); border-radius: 12px;
+  transition: background-color 450ms ease, border-color 450ms ease, transform 160ms var(--lux);
+}
+.panel:active { transform: scale(0.99); }
+.panel-photo { position: relative; overflow: hidden; }
+.panel-photo img { filter: brightness(0.86); transition: scale 1.2s var(--lux), filter 700ms ease; }
+.panel-cta svg { transition: transform 300ms var(--lux); }
+.panel[data-on="true"] { background: #1b2234; border-color: rgb(217 191 166 / 0.85); }
+.panel[data-on="true"] .panel-photo img { scale: 1.03; filter: brightness(1); }
+.panel[data-on="true"] .panel-cta svg { transform: translateX(6px); }
+.shot { clip-path: inset(100% 0 0 0); transition: clip-path 1s cubic-bezier(0.77, 0, 0.175, 1); }
+.shot img { scale: 1.1; transition: scale 1.6s var(--lux); }
+.shot[data-shown="true"] { clip-path: inset(0); }
+.shot[data-shown="true"] img { scale: 1; }
+
+/* The diagonals of P156R's facade screens */
+.lattice-ground {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='none' stroke='%23d9bfa6'%3E%3Cpath d='M0 0 240 240M-24 0 216 240M24 0 264 240M216 -24 264 24M-24 216 24 264M240 0 0 240M216 0-24 240M264 0 24 240M24 -24-24 24M264 216 216 264'/%3E%3C/svg%3E");
+  opacity: 0.075;
+  mask: radial-gradient(120% 70% at 78% 30%, #000, transparent 78%);
+}
+.fade-top { mask: linear-gradient(to bottom, transparent, #000 35%); }
+.fade-ends { mask: linear-gradient(to bottom, transparent, #000 15%, #000 85%, transparent); }
 
 .menu { visibility: hidden; opacity: 0; transition: opacity 250ms var(--lux), visibility 0s 250ms; }
 .menu[data-open="true"] { visibility: visible; opacity: 1; transition: opacity 350ms var(--lux); }

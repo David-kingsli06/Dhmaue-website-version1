@@ -1,36 +1,40 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { nav } from "@/lib/content";
-import { ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { useLenisRef } from "./SmoothScroll";
 import { Monogram } from "./Marks";
 
 export default function Header() {
   const [open, setOpen] = useState(false);
-  const [dark, setDark] = useState(false);
+  const [onCloud, setOnCloud] = useState(false);
+  const [scrim, setScrim] = useState(false);
   const [hidden, setHidden] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const lenis = useLenisRef();
 
-  // Read positions live, so sticky scenes and late images never leave stale thresholds.
   useGSAP(() => {
-    const zones = Array.from(document.querySelectorAll<HTMLElement>("[data-dark]"));
-    const check = () =>
-      setDark(
-        zones.some((z) => {
-          const r = z.getBoundingClientRect();
-          return r.top <= 36 && r.bottom > 36;
-        }),
-      );
+    // The white cloud bank is the only light ground on the page: use dark type while it is behind the header.
+    const bank = document.querySelector<HTMLElement>(".cloud-white");
+    const check = () => {
+      if (!bank) return;
+      const r = bank.getBoundingClientRect();
+      const img = bank.firstElementChild!.getBoundingClientRect().height;
+      const line = 36;
+      const end = r.top + img * 1.62 + window.innerHeight * 0.62;
+      setOnCloud(Number(getComputedStyle(bank).opacity) > 0.6 && r.top + img * 0.28 < line && end > line);
+    };
+    gsap.ticker.add(check);
     ScrollTrigger.create({
       start: 0,
       end: "max",
       onUpdate: (s) => {
-        check();
-        setHidden(s.direction === 1 && s.scroll() > window.innerHeight * 0.5);
+        const past = s.scroll() > window.innerHeight * 0.5;
+        setHidden(s.direction === 1 && past);
+        setScrim(past);
       },
-      onRefresh: check,
     });
+    return () => gsap.ticker.remove(check);
   });
 
   useEffect(() => {
@@ -75,23 +79,24 @@ export default function Header() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-[translate,color] duration-500 ease-lux ${dark || open ? "text-white" : "text-ink"} ${hidden && !open ? "-translate-y-full focus-within:translate-y-0" : ""}`}
+      className={`fixed inset-x-0 top-0 z-50 transition-[translate,color] duration-500 ease-lux ${onCloud && !open ? "text-night" : "text-ivory"} ${hidden && !open ? "-translate-y-full focus-within:translate-y-0" : ""}`}
     >
+      <div aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-32 bg-linear-to-b from-night/85 to-transparent transition-opacity duration-500 ${scrim && !onCloud && !open ? "opacity-100" : "opacity-0"}`} />
       <div className="wrap relative z-10 flex h-18 items-center justify-between">
-        <a href="#top" onClick={go("#top")} className="flex min-h-11 items-center gap-3 text-sm font-medium" aria-label="Design Haus Medy, back to top">
+        <a href="#top" onClick={go("#top")} className="flex min-h-11 items-center gap-3 font-display text-[0.95rem] font-medium" aria-label="Design Haus Medy, back to top">
           <Monogram className="size-9" />
           <span>Design Haus <b className="font-bold">Medy</b></span>
         </a>
-        <nav aria-label="Main" className="hidden items-center gap-8 text-[0.95rem] font-medium md:flex">
+        <nav aria-label="Main" className="hidden items-center gap-8 text-base font-medium md:flex">
           {nav.map((n) => <a key={n.href} href={n.href} className="quiet">{n.label}</a>)}
         </nav>
         <button ref={toggle} type="button" aria-expanded={open} aria-controls="menu" onClick={() => setOpen((o) => !o)} className="min-h-11 min-w-11 text-right font-medium md:hidden">
           {open ? "Close" : "Menu"}
         </button>
       </div>
-      <div id="menu" data-open={open} data-lenis-prevent className="menu fixed inset-x-0 top-0 flex h-dvh flex-col justify-end overflow-y-auto bg-ink pb-12 pt-24 text-white md:hidden">
+      <div id="menu" data-open={open} data-lenis-prevent className="menu fixed inset-x-0 top-0 flex h-dvh flex-col justify-end overflow-y-auto bg-night pb-12 pt-24 text-ivory md:hidden">
         <nav aria-label="Mobile" className="wrap flex flex-col">
-          {nav.map((n) => <a key={n.href} href={n.href} onClick={go(n.href)} className="py-2 text-5xl tracking-tight">{n.label}</a>)}
+          {nav.map((n) => <a key={n.href} href={n.href} onClick={go(n.href)} className="py-2 font-display text-5xl tracking-[-0.02em]">{n.label}</a>)}
         </nav>
       </div>
     </header>

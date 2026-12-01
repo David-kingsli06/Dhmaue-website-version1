@@ -8,7 +8,7 @@ export default function Words({ text, className = "" }: { text: string; classNam
 
   useGSAP(() => {
     gsap.matchMedia().add(MOTION, () => {
-      gsap.fromTo(".w", { opacity: 0.22 }, { opacity: 1, stagger: 0.12, ease: "none", scrollTrigger: { trigger: root.current, start: "top 88%", end: "top 45%", scrub: 1 } });
+      gsap.fromTo(".w", { opacity: 0.28 }, { opacity: 1, stagger: 0.12, ease: "none", scrollTrigger: { trigger: root.current, start: "top 88%", end: "top 45%", scrub: 1 } });
     });
   }, { scope: root });
 
