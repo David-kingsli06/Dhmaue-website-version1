@@ -1,94 +1,214 @@
 @import "tailwindcss";
-@import "lenis/dist/lenis.css";
 
 @theme inline {
-  --font-sans: var(--font-red-hat), sans-serif;
-  --color-mist: #f3f4f4;
-  --color-ink: #17130f;
+  --font-sans: var(--font-archivo), sans-serif;
+  --font-serif: var(--font-newsreader), serif;
+}
+
+@theme {
+  --color-stone: #efebe4;
+  --color-sand: #e0d8cb;
+  --color-ink: #1e1714;
+  --color-soft: #5d5048;
   --color-bronze: #876244;
-  --color-sand: #d9bfa6;
-  --color-ash: #5f5852;
-  --color-smoke: #b3aaa2;
-  --ease-lux: cubic-bezier(0.23, 1, 0.32, 1);
+  --color-bronze-light: #d0aa8a;
+  --color-sea: #0e6b6b;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
-:root { --gutter: clamp(20px, 4vw, 64px); --lux: cubic-bezier(0.23, 1, 0.32, 1); }
-html { scrollbar-color: #876244 #f3f4f4; scrollbar-width: thin; }
-body {
-  background: #f3f4f4;
-  color: #17130f;
-  font-family: var(--font-red-hat), sans-serif;
-  overflow-x: clip;
-  -webkit-font-smoothing: antialiased;
-}
-::selection { background: #876244; color: #fff; }
-:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-
-@layer components {
+@layer base {
+  html { background: var(--color-stone); color: var(--color-ink); scrollbar-color: var(--color-bronze) var(--color-sand); }
+  body { font-stretch: 112%; font-weight: 350; line-height: 1.6; text-rendering: optimizeLegibility; }
   h1, h2, h3 { text-wrap: balance; }
   p { text-wrap: pretty; }
-  .wrap { padding-inline: var(--gutter); }
-  .h-xl { font-size: clamp(2.6rem, 6.2vw, 6rem); line-height: 1; letter-spacing: -0.035em; font-weight: 500; }
-  .h-lg { font-size: clamp(2.1rem, 4.4vw, 4.25rem); line-height: 1.06; letter-spacing: -0.03em; font-weight: 400; }
-  .body { font-size: clamp(1rem, 1.15vw, 1.15rem); line-height: 1.6; }
+  button { cursor: pointer; }
+  ::selection { background: var(--color-bronze); color: #fff; }
+  :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+  input, textarea, select { accent-color: var(--color-sea); caret-color: var(--color-sea); }
+}
+
+@utility wrap { width: 100%; max-width: 100rem; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 4rem); }
+@utility section { padding-block: clamp(5rem, 10vw, 9.5rem); }
+@utility display { font-stretch: 125%; font-weight: 300; letter-spacing: -0.03em; line-height: 1.04; font-size: clamp(2.35rem, 5.4vw, 5.5rem); }
+@utility title { font-stretch: 125%; font-weight: 300; letter-spacing: -0.025em; line-height: 1.1; font-size: clamp(1.9rem, 3.6vw, 3.5rem); }
+@utility heading { font-stretch: 125%; font-weight: 250; letter-spacing: -0.025em; line-height: 1.12; font-size: clamp(2rem, 4.1vw, 3.85rem); }
+@utility world-name { font-stretch: 125%; font-weight: 250; letter-spacing: -0.025em; line-height: 1.05; font-size: clamp(2.75rem, 7vw, 6rem); }
+@utility hero-title { font-stretch: 125%; font-weight: 250; letter-spacing: -0.028em; line-height: 1.1; font-size: clamp(2.25rem, min(5.6vw, 9svh), 5.5rem); }
+@utility statement { font-family: var(--font-serif); font-weight: 300; letter-spacing: -0.015em; line-height: 1.25; font-size: clamp(1.6rem, 2.9vw, 2.75rem); }
+
+@layer components {
   .btn {
-    display: inline-flex; align-items: center; gap: 0.75rem; min-height: 48px; padding: 0 1.5rem;
-    border-radius: 999px; font-weight: 600; font-size: 0.95rem; white-space: nowrap;
-    background: #17130f; color: #fff;
-    transition: transform 160ms var(--lux), background-color 250ms ease;
+    display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: 0 1.75rem;
+    border: 1px solid transparent; font-weight: 450;
+    transition: transform 160ms var(--ease-out), background-color 180ms ease, color 180ms ease;
   }
-  .btn-light { background: #fff; color: #17130f; }
-  .btn svg { transition: transform 300ms var(--lux); }
   .btn:active { transform: scale(0.97); }
-  /* .link rests underlined, .quiet draws its underline on hover */
-  .link, .quiet { background: linear-gradient(currentColor, currentColor) left bottom / 100% 1px no-repeat; padding-block: 4px; transition: background-size 450ms var(--lux); }
-  .quiet { background-size: 0% 1px; }
-  .zoom img { transition: scale 1.2s var(--lux); }
-  .skip { position: fixed; left: 16px; top: -80px; z-index: 100; background: #17130f; color: #fff; padding: 12px 18px; }
-  .skip:focus { top: 16px; }
+  .btn-solid { background: var(--color-sea); color: #fff; }
+  .btn-line { border-color: currentColor; }
+  .link {
+    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.35em;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); transition: text-decoration-color 180ms ease;
+  }
+
+  /* The open frame: two facing brackets taken from the DHM mark. */
+  .frame { position: relative; display: block; overflow: hidden; }
+  .frame::before, .frame::after {
+    content: ""; position: absolute; z-index: 1; inset-inline: 5%; height: 22%; pointer-events: none;
+    border: 1px solid #fff; opacity: 0; transition: transform 260ms var(--ease-out), opacity 200ms ease;
+  }
+  .frame::before { top: 6%; border-bottom: 0; transform: translateY(-12px); }
+  .frame::after { bottom: 6%; border-top: 0; transform: translateY(12px); }
+  .frame img { transition: transform 1200ms var(--ease-out); }
+
   @media (hover: hover) and (pointer: fine) {
-    .btn:hover { background: #876244; }
-    .btn-light:hover { background: #d9bfa6; }
-    .btn:hover svg { transform: translateX(4px); }
-    .link:hover { background-size: 0% 1px; }
-    .quiet:hover { background-size: 100% 1px; }
-    .zoom:hover img { scale: 1.03; }
+    .btn-solid:hover { background: #0a5252; }
+    .btn-line:hover { background: var(--color-ink); border-color: var(--color-ink); color: #fff; }
+    .on-dark .btn-line:hover { background: #fff; border-color: #fff; color: var(--color-ink); }
+    .link:hover { text-decoration-color: currentColor; }
+    a:hover .frame::before, a:hover .frame::after { opacity: 1; transform: none; }
+    a:hover .frame img { transform: scale(1.04); }
+  }
+  a:focus-visible .frame::before, a:focus-visible .frame::after { opacity: 1; transform: none; transition: none; }
+
+  .shade { background: linear-gradient(to top, rgb(20 14 11 / 0.85), rgb(20 14 11 / 0.4) 45%, transparent 80%); }
+
+  /* Intro: a window in the dark opens straight onto the home picture, framed by the mark, then fills the screen. */
+  .intro { display: none; }
+  html[data-intro="play"] .intro { display: block; position: fixed; inset: 0; z-index: 60; pointer-events: none; animation: intro-end 1ms 2500ms forwards; }
+  .intro-wall { position: absolute; inset: 0; background: var(--color-ink); animation: intro-window 2150ms 300ms both; }
+  .intro-mark { position: absolute; left: calc(50% - 22vmin); right: calc(50% - 22vmin); top: calc(50% - 27vmin); bottom: calc(50% - 27vmin); animation: intro-mark 2150ms 300ms both; }
+  .intro-mark::before, .intro-mark::after { content: ""; position: absolute; inset-inline: 0; height: 30%; border: 3px solid var(--color-bronze-light); animation: intro-bracket 700ms var(--ease-out) both; }
+  .intro-mark::before { top: 0; border-bottom: 0; --from: -3vmin; }
+  .intro-mark::after { bottom: 0; border-top: 0; --from: 3vmin; }
+  .intro-name { position: absolute; inset-inline: 1rem; top: calc(50% + 31vmin); text-align: center; color: var(--color-stone); font-stretch: 125%; font-weight: 300; font-size: clamp(1rem, 2.4vmin, 1.5rem); animation: intro-name 1500ms 200ms both; }
+
+  /* Lines rise into place. The hero runs in CSS on load, after the intro; the rest is driven by GSAP. */
+  .rise { display: block; overflow: hidden; padding: 0.04em 0.08em 0.14em; margin: -0.04em -0.08em -0.14em; }
+  .rise > span { display: block; }
+  .hero { --rise-start: 150ms; }
+  html[data-intro="play"] .hero { --rise-start: 1800ms; }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero .rise > span { animation: rise-in 1500ms var(--ease-out) var(--rise-start) both; }
+    .hero-settle { animation: settle 2600ms var(--ease-out) calc(var(--rise-start) - 150ms) both; }
+  }
+
+  /* Home panels slide over each other. The step on each top edge is the frame's bracket, filled in. */
+  .panel { position: sticky; top: 4.5rem; height: calc(100svh - 4.5rem); }
+  .notch { --step: clamp(1.25rem, 3.5vw, 3rem); clip-path: polygon(0 var(--step), 26% var(--step), 26% 0, 74% 0, 74% var(--step), 100% var(--step), 100% 100%, 0 100%); }
+  @media (max-height: 34rem) {
+    .panel { position: relative; top: 0; height: 34rem; }
+  }
+  /* Scroll distance each world holds still for its sequence. None without motion or on short screens. */
+  .hold { height: 0; }
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (min-height: 34.0625rem) {
+    .hold { height: 200svh; }
+  }
+
+  .brackets { position: relative; }
+  .brackets::before, .brackets::after { content: ""; position: absolute; inset-inline: 0; height: 24%; border: 1px solid var(--color-bronze-light); pointer-events: none; }
+  .brackets::before { top: 0; border-bottom: 0; }
+  .brackets::after { bottom: 0; border-top: 0; }
+
+  /*
+   * Selected projects. Every picture has one size, limited by both width and height so it never fills
+   * or overflows the screen. By default this is a plain swipeable row.
+   */
+  .showcase { --card: max(15rem, min(78vw, calc((100svh - 4.5rem - 17rem) * 4 / 3))); --gap: clamp(1rem, 3vw, 3rem); }
+  @media (min-width: 48rem) {
+    .showcase { --card: max(18rem, min(60vw, 64rem, calc((100svh - 4.5rem - 17.5rem) * 4 / 3))); }
+  }
+  .showcase-stage { display: flex; flex-direction: column; justify-content: center; gap: clamp(1.25rem, 3.5svh, 2.75rem); padding-block: clamp(3rem, 7vw, 6rem); }
+  .showcase-track { display: flex; gap: var(--gap); padding-inline: calc(50% - var(--card) / 2); overflow-x: auto; scroll-snap-type: x mandatory; }
+  .showcase-track > li { flex: none; width: var(--card); scroll-snap-align: center; }
+
+  /* With motion, the stage is held while the page scrolls past and the row moves sideways (showcase.ts). */
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (min-height: 34.0625rem) {
+    /* One step of 70svh per project, plus the still moments at both ends (0.35 and 0.6 of a step). */
+    .showcase { height: calc(100svh - 4.5rem + (var(--count) - 0.05) * 70svh); }
+    .showcase-stage { position: sticky; top: 4.5rem; height: calc(100svh - 4.5rem); padding-block: 0.5rem; overflow: clip; }
+    .showcase-track { overflow: visible; scroll-snap-type: none; will-change: transform; }
+  }
+
+  /* The route line draws with --drawn, from 0 to 1. Without it the line is complete. */
+  .draw-across { color: var(--color-bronze); clip-path: inset(-20% calc((1 - var(--drawn, 1)) * 100%) -20% 0); }
+  .draw-down { transform-origin: top; transform: scaleY(var(--drawn, 1)); }
+
+  /* The header sits clear over the home picture and turns solid once the page moves. */
+  .site-header { background: var(--color-stone); transition: background-color 600ms ease, color 600ms ease; }
+  .site-header[data-overlay="true"] { background: transparent; color: #fff; }
+  .site-header::before { content: ""; position: absolute; inset: 0 0 -3rem; z-index: -1; pointer-events: none; background: linear-gradient(rgb(20 14 11 / 0.6), transparent); opacity: 0; transition: opacity 600ms ease; }
+  .site-header[data-overlay="true"]::before { opacity: 1; }
+  .site-logo { transition: filter 600ms ease; }
+  .site-header[data-overlay="true"] .site-logo { filter: brightness(0) invert(1); }
+  @media (scripting: none) {
+    .site-header[data-overlay="true"] { background: var(--color-ink); }
+  }
+
+  /* The expanding picture. Without motion it is one full, still screen. */
+  .expand-stage { position: relative; height: 100svh; overflow: hidden; }
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .expand { height: 300svh; }
+    .expand-stage { position: sticky; top: 0; }
+    .expand-window { clip-path: inset(32% 31% 14% 31%); }
+    .expand-caption { opacity: 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (max-width: 47.999rem) {
+    .expand { height: 240svh; }
+    .expand-window { clip-path: inset(30% 12% 24% 12%); }
+  }
+  /* The bracket marks sit just outside the starting window. */
+  .expand-marks { position: absolute; inset: 30% 29% 12% 29%; pointer-events: none; }
+  .expand-marks.brackets { position: absolute; }
+  @media (max-width: 47.999rem) { .expand-marks { inset: 28% 8% 22% 8%; } }
+  @media (prefers-reduced-motion: reduce), (scripting: none) {
+    .expand-marks { display: none; }
+    .expand-title { text-shadow: 0 2px 24px rgb(20 14 11 / 0.8); color: #fff; }
+  }
+
+  .cursor { position: fixed; top: 0; left: 0; z-index: 55; pointer-events: none; opacity: 0; transition: opacity 300ms ease; }
+  .cursor[data-on] { opacity: 1; }
+  .cursor-ring {
+    display: grid; place-items: center; width: 2.25rem; height: 2.25rem; translate: -50% -50%; border-radius: 50%;
+    border: 1px solid var(--color-bronze-light); box-shadow: 0 0 0 1px rgb(20 14 11 / 0.25); font-size: 0.8rem; color: var(--color-ink);
+    transition: width 450ms var(--ease-out), height 450ms var(--ease-out), background-color 300ms ease;
+  }
+  .cursor-ring span { opacity: 0; transition: opacity 200ms ease; }
+  .cursor[data-state="link"] .cursor-ring { width: 3.25rem; height: 3.25rem; background: rgb(208 170 138 / 0.18); }
+  /* Over pictures the ring drops below and right of the pointer, so it never hides what is being clicked. */
+  .cursor[data-state="label"] .cursor-ring { width: 4.75rem; height: 4.75rem; translate: 0.5rem 0.5rem; background: var(--color-stone); }
+  .cursor[data-state="label"] .cursor-ring span { opacity: 1; }
+
+  /* Pictures breathe in slowly under the pointer. */
+  .zoomable img { transition: transform 1800ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    [data-panel]:hover .zoomable img { transform: scale(1.035); }
+  }
+
+  dialog.menu { opacity: 0; transform: translateY(-8px); transition: opacity 180ms var(--ease-out), transform 220ms var(--ease-out); }
+  dialog.menu[open] { opacity: 1; transform: none; }
+  @starting-style { dialog.menu[open] { opacity: 0; transform: translateY(-8px); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    html[data-intro="play"] .intro { display: none; }
+    html[data-intro="play"] .hero { --rise-start: 0ms; }
+    .frame img, .frame::before, .frame::after, .btn, dialog.menu { transition-property: opacity, background-color, color; }
+    a:hover .frame img, .btn:active { transform: none; }
   }
 }
 
-/* Hero: the villa is drawn twice in the same box; the second copy is masked by the wordmark. */
-.hero { --vw: max(76vw, min(125svh, 190vw)); --vh: calc(var(--vw) * 0.7915); --mark: min(62vw, 104svh); --lift: 30; }
-.villa { position: absolute; width: var(--vw); height: var(--vh); left: calc(50% - var(--vw) / 2); top: calc(50svh - var(--vh) * 0.46 + var(--lift) * 1svh); }
-.villa img { width: 100%; height: 100%; }
-.villa-mask {
-  position: absolute; inset: 0; opacity: 0;
-  -webkit-mask: url(/wordmark.svg) center / var(--mark) auto no-repeat;
-  mask: url(/wordmark.svg) center / var(--mark) auto no-repeat;
+@keyframes rise-in { from { transform: translateY(115%); } to { transform: none; } }
+@keyframes settle { from { transform: scale(1.14); } to { transform: none; } }
+/* Every step has the same polygon points, so the window can grow smoothly. */
+@keyframes intro-window {
+  0% { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, calc(50% - 18vmin) 50%, calc(50% + 18vmin) 50%, calc(50% + 18vmin) 50%, calc(50% - 18vmin) 50%, calc(50% - 18vmin) 50%); animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1); }
+  38%, 52% { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, calc(50% - 18vmin) calc(50% - 23vmin), calc(50% + 18vmin) calc(50% - 23vmin), calc(50% + 18vmin) calc(50% + 23vmin), calc(50% - 18vmin) calc(50% + 23vmin), calc(50% - 18vmin) calc(50% - 23vmin)); animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1); }
+  100% { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, calc(50% - 50vw) calc(50% - 50vh), calc(50% + 50vw) calc(50% - 50vh), calc(50% + 50vw) calc(50% + 50vh), calc(50% - 50vw) calc(50% + 50vh), calc(50% - 50vw) calc(50% - 50vh)); }
 }
-.mark-outline { position: absolute; inset: 0; margin: auto; width: var(--mark); height: auto; overflow: visible; }
-.mark-outline path { fill: none; stroke: #fff; stroke-width: 1.6; stroke-dasharray: 1 2; stroke-dashoffset: 1.01; }
-.cloud { position: absolute; width: max(112vw, 130svh); max-width: none; left: 50%; translate: -50% 0; }
-@media (max-width: 640px) { .hero { --mark: 84vw; --lift: 34; } .mark-outline path { stroke-width: 2.6; } }
-
-/* Parallelograms follow the diagonal of the facade lattice. */
-.slant { clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%); }
-
-.row-photo { opacity: 0; transition: opacity 500ms var(--lux); }
-.row-photo img { scale: 1.06; transition: scale 1.4s var(--lux); }
-.row-arrow { opacity: 0; transform: translateX(-24px); transition: opacity 300ms ease, transform 500ms var(--lux); }
-.row-line { background: linear-gradient(currentColor, currentColor) left bottom / 0% 2px no-repeat; transition: background-size 600ms var(--lux); }
-.row[data-on="true"] .row-photo { opacity: 1; }
-.row[data-on="true"] .row-photo img { scale: 1; }
-.row[data-on="true"] .row-arrow { opacity: 1; transform: none; }
-.row[data-on="true"] .row-line { background-size: 100% 2px; }
-
-.menu { visibility: hidden; opacity: 0; transition: opacity 250ms var(--lux), visibility 0s 250ms; }
-.menu[data-open="true"] { visibility: visible; opacity: 1; transition: opacity 350ms var(--lux); }
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0.01ms !important; animation: none !important; }
+@keyframes intro-mark {
+  0%, 52% { transform: none; opacity: 1; animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1); }
+  100% { transform: scale(3.4); opacity: 0; }
 }
-
-/* Short screens: start the villa lower so the headline never overlaps it. */
-@media (max-height: 640px) { .hero { --lift: 46; } }
-@media (max-height: 500px) { .hero { --lift: 58; } .hero-copy p { display: none; } .hero-copy { padding-top: 80px; } }
+@keyframes intro-bracket { from { opacity: 0; transform: translateY(var(--from)); } to { opacity: 1; transform: none; } }
+@keyframes intro-name { 0% { opacity: 0; } 25%, 65% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes intro-end { to { visibility: hidden; } }

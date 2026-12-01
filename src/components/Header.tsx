@@ -1,99 +1,64 @@
 "use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { nav } from "@/lib/content";
-import { ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { useLenisRef } from "./SmoothScroll";
-import { Monogram } from "./Marks";
+import { nav } from "@/lib/nav";
 
-export default function Header() {
-  const [open, setOpen] = useState(false);
-  const [dark, setDark] = useState(false);
-  const [hidden, setHidden] = useState(false);
-  const toggle = useRef<HTMLButtonElement>(null);
-  const lenis = useLenisRef();
-
-  // Read positions live, so sticky scenes and late images never leave stale thresholds.
-  useGSAP(() => {
-    const zones = Array.from(document.querySelectorAll<HTMLElement>("[data-dark]"));
-    const check = () =>
-      setDark(
-        zones.some((z) => {
-          const r = z.getBoundingClientRect();
-          return r.top <= 36 && r.bottom > 36;
-        }),
-      );
-    ScrollTrigger.create({
-      start: 0,
-      end: "max",
-      onUpdate: (s) => {
-        check();
-        setHidden(s.direction === 1 && s.scroll() > window.innerHeight * 0.5);
-      },
-      onRefresh: check,
-    });
-  });
+export function Header() {
+  const path = usePathname();
+  const menu = useRef<HTMLDialogElement>(null);
+  const close = () => menu.current?.close();
+  const [atTop, setAtTop] = useState(true);
 
   useEffect(() => {
-    if (!open) return;
-    const l = lenis?.current;
-    const main = document.querySelector("main");
-    const wide = window.matchMedia("(min-width: 768px)");
-    const key = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setOpen(false);
-      toggle.current?.focus();
-    };
-    const close = () => {
-      if (wide.matches) setOpen(false);
-    };
-    l?.stop();
-    document.documentElement.style.overflow = "hidden";
-    main?.setAttribute("inert", "");
-    window.addEventListener("keydown", key);
-    wide.addEventListener("change", close);
-    return () => {
-      l?.start();
-      document.documentElement.style.overflow = "";
-      main?.removeAttribute("inert");
-      window.removeEventListener("keydown", key);
-      wide.removeEventListener("change", close);
-    };
-  }, [open, lenis]);
+    const onScroll = () => setAtTop(window.scrollY < 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [path]);
 
-  const go = (href: string) => (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setOpen(false);
-    // Let the menu effect release scrolling first.
-    setTimeout(() => {
-      const l = lenis?.current;
-      if (l) l.scrollTo(href, { duration: 1.6, force: true });
-      else document.querySelector(href)?.scrollIntoView();
-      history.pushState(null, "", href);
-    }, 60);
-  };
+  // Close on navigation, and when the window grows past the mobile layout.
+  useEffect(() => menu.current?.close(), [path]);
+  useEffect(() => {
+    const wide = window.matchMedia("(min-width: 64rem)");
+    const onChange = () => menu.current?.close();
+    wide.addEventListener("change", onChange);
+    return () => wide.removeEventListener("change", onChange);
+  }, []);
+
+  const current = (href: string) => (path === href ? "page" : path.startsWith(`${href}/`) ? "true" : undefined);
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-[translate,color] duration-500 ease-lux ${dark || open ? "text-white" : "text-ink"} ${hidden && !open ? "-translate-y-full focus-within:translate-y-0" : ""}`}
-    >
-      <div className="wrap relative z-10 flex h-18 items-center justify-between">
-        <a href="#top" onClick={go("#top")} className="flex min-h-11 items-center gap-3 text-sm font-medium" aria-label="Design Haus Medy, back to top">
-          <Monogram className="size-9" />
-          <span>Design Haus <b className="font-bold">Medy</b></span>
-        </a>
-        <nav aria-label="Main" className="hidden items-center gap-8 text-[0.95rem] font-medium md:flex">
-          {nav.map((n) => <a key={n.href} href={n.href} className="quiet">{n.label}</a>)}
+    <header data-overlay={path === "/" && atTop} className="site-header sticky top-0 z-40">
+      <div className="wrap flex h-18 items-center justify-between gap-8">
+        <Link href="/" aria-label="Design Haus Medy, home">
+          <Image src="/images/logo.png" alt="" width={709} height={443} sizes="90px" loading="eager" className="site-logo h-12 w-auto" />
+        </Link>
+        <nav aria-label="Main" className="hidden items-center gap-9 lg:flex">
+          {nav.map((n) => (
+            <Link key={n.href} href={n.href} aria-current={current(n.href)} className="py-3 underline decoration-transparent decoration-1 underline-offset-8 transition-colors hover:decoration-bronze aria-[current]:decoration-bronze">
+              {n.label}
+            </Link>
+          ))}
+          <Link href="/contact#enquiry" className="btn btn-solid min-h-11! px-5!">Book a consultation</Link>
         </nav>
-        <button ref={toggle} type="button" aria-expanded={open} aria-controls="menu" onClick={() => setOpen((o) => !o)} className="min-h-11 min-w-11 text-right font-medium md:hidden">
-          {open ? "Close" : "Menu"}
-        </button>
+        <button type="button" aria-haspopup="dialog" className="min-h-11 px-1 lg:hidden" onClick={() => menu.current?.showModal()}>Menu</button>
       </div>
-      <div id="menu" data-open={open} data-lenis-prevent className="menu fixed inset-x-0 top-0 flex h-dvh flex-col justify-end overflow-y-auto bg-ink pb-12 pt-24 text-white md:hidden">
-        <nav aria-label="Mobile" className="wrap flex flex-col">
-          {nav.map((n) => <a key={n.href} href={n.href} onClick={go(n.href)} className="py-2 text-5xl tracking-tight">{n.label}</a>)}
-        </nav>
-      </div>
+      <dialog ref={menu} data-lenis-prevent aria-label="Menu" className="menu m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-ink text-stone">
+        <div className="wrap flex min-h-dvh flex-col">
+          <div className="flex h-18 shrink-0 items-center justify-end">
+            <button type="button" className="min-h-11 px-1" onClick={close}>Close</button>
+          </div>
+          <nav aria-label="Mobile" className="flex flex-1 flex-col justify-center gap-3 pb-10">
+            {nav.map((n) => (
+              <Link key={n.href} href={n.href} aria-current={current(n.href)} onClick={close} className="title py-1 aria-[current]:text-bronze-light">{n.label}</Link>
+            ))}
+          </nav>
+          <Link href="/contact#enquiry" onClick={close} className="btn btn-solid mb-8">Book a consultation</Link>
+        </div>
+      </dialog>
     </header>
   );
 }
