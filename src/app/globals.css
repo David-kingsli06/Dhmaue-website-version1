@@ -1,0 +1,94 @@
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+
+@theme inline {
+  --font-sans: var(--font-red-hat), sans-serif;
+  --color-mist: #f3f4f4;
+  --color-ink: #17130f;
+  --color-bronze: #876244;
+  --color-sand: #d9bfa6;
+  --color-ash: #5f5852;
+  --color-smoke: #b3aaa2;
+  --ease-lux: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+:root { --gutter: clamp(20px, 4vw, 64px); --lux: cubic-bezier(0.23, 1, 0.32, 1); }
+html { scrollbar-color: #876244 #f3f4f4; scrollbar-width: thin; }
+body {
+  background: #f3f4f4;
+  color: #17130f;
+  font-family: var(--font-red-hat), sans-serif;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: #876244; color: #fff; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+@layer components {
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  .wrap { padding-inline: var(--gutter); }
+  .h-xl { font-size: clamp(2.6rem, 6.2vw, 6rem); line-height: 1; letter-spacing: -0.035em; font-weight: 500; }
+  .h-lg { font-size: clamp(2.1rem, 4.4vw, 4.25rem); line-height: 1.06; letter-spacing: -0.03em; font-weight: 400; }
+  .body { font-size: clamp(1rem, 1.15vw, 1.15rem); line-height: 1.6; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.75rem; min-height: 48px; padding: 0 1.5rem;
+    border-radius: 999px; font-weight: 600; font-size: 0.95rem; white-space: nowrap;
+    background: #17130f; color: #fff;
+    transition: transform 160ms var(--lux), background-color 250ms ease;
+  }
+  .btn-light { background: #fff; color: #17130f; }
+  .btn svg { transition: transform 300ms var(--lux); }
+  .btn:active { transform: scale(0.97); }
+  /* .link rests underlined, .quiet draws its underline on hover */
+  .link, .quiet { background: linear-gradient(currentColor, currentColor) left bottom / 100% 1px no-repeat; padding-block: 4px; transition: background-size 450ms var(--lux); }
+  .quiet { background-size: 0% 1px; }
+  .zoom img { transition: scale 1.2s var(--lux); }
+  .skip { position: fixed; left: 16px; top: -80px; z-index: 100; background: #17130f; color: #fff; padding: 12px 18px; }
+  .skip:focus { top: 16px; }
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover { background: #876244; }
+    .btn-light:hover { background: #d9bfa6; }
+    .btn:hover svg { transform: translateX(4px); }
+    .link:hover { background-size: 0% 1px; }
+    .quiet:hover { background-size: 100% 1px; }
+    .zoom:hover img { scale: 1.03; }
+  }
+}
+
+/* Hero: the villa is drawn twice in the same box; the second copy is masked by the wordmark. */
+.hero { --vw: max(76vw, min(125svh, 190vw)); --vh: calc(var(--vw) * 0.7915); --mark: min(62vw, 104svh); --lift: 30; }
+.villa { position: absolute; width: var(--vw); height: var(--vh); left: calc(50% - var(--vw) / 2); top: calc(50svh - var(--vh) * 0.46 + var(--lift) * 1svh); }
+.villa img { width: 100%; height: 100%; }
+.villa-mask {
+  position: absolute; inset: 0; opacity: 0;
+  -webkit-mask: url(/wordmark.svg) center / var(--mark) auto no-repeat;
+  mask: url(/wordmark.svg) center / var(--mark) auto no-repeat;
+}
+.mark-outline { position: absolute; inset: 0; margin: auto; width: var(--mark); height: auto; overflow: visible; }
+.mark-outline path { fill: none; stroke: #fff; stroke-width: 1.6; stroke-dasharray: 1 2; stroke-dashoffset: 1.01; }
+.cloud { position: absolute; width: max(112vw, 130svh); max-width: none; left: 50%; translate: -50% 0; }
+@media (max-width: 640px) { .hero { --mark: 84vw; --lift: 34; } .mark-outline path { stroke-width: 2.6; } }
+
+/* Parallelograms follow the diagonal of the facade lattice. */
+.slant { clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%); }
+
+.row-photo { opacity: 0; transition: opacity 500ms var(--lux); }
+.row-photo img { scale: 1.06; transition: scale 1.4s var(--lux); }
+.row-arrow { opacity: 0; transform: translateX(-24px); transition: opacity 300ms ease, transform 500ms var(--lux); }
+.row-line { background: linear-gradient(currentColor, currentColor) left bottom / 0% 2px no-repeat; transition: background-size 600ms var(--lux); }
+.row[data-on="true"] .row-photo { opacity: 1; }
+.row[data-on="true"] .row-photo img { scale: 1; }
+.row[data-on="true"] .row-arrow { opacity: 1; transform: none; }
+.row[data-on="true"] .row-line { background-size: 100% 2px; }
+
+.menu { visibility: hidden; opacity: 0; transition: opacity 250ms var(--lux), visibility 0s 250ms; }
+.menu[data-open="true"] { visibility: visible; opacity: 1; transition: opacity 350ms var(--lux); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation: none !important; }
+}
+
+/* Short screens: start the villa lower so the headline never overlaps it. */
+@media (max-height: 640px) { .hero { --lift: 46; } }
+@media (max-height: 500px) { .hero { --lift: 58; } .hero-copy p { display: none; } .hero-copy { padding-top: 80px; } }
